@@ -1,0 +1,178 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isTeacher() {
+      return isVerifiedUser()
+        && (
+          request.auth.token.email == 'vidhigrover11@gmail.com'
+          || request.auth.token.email == 'vgrover@kiitis.ac.in'
+        );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidNotebook(data) {
+      return data.keys().hasAll([
+          'studentId', 'studentName', 'studentEmail', 'selectedTopicId', 'targetAudience',
+          'simpleOpinion', 'persuasiveClaim', 'supportingReason',
+          'hookAlliteration', 'hookFigureOfSpeech', 'hookProverb',
+          'spotDifferenceAnswer', 'sortBestScore', 'slidesCompleted',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'studentId', 'studentName', 'studentEmail', 'selectedTopicId', 'targetAudience',
+          'simpleOpinion', 'persuasiveClaim', 'supportingReason',
+          'hookAlliteration', 'hookFigureOfSpeech', 'hookProverb',
+          'spotDifferenceAnswer', 'sortBestScore', 'slidesCompleted',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.studentId)
+        && data.studentId == request.auth.uid
+        && isValidString(data.studentName, 100)
+        && isValidString(data.studentEmail, 160)
+        && data.selectedTopicId is string && data.selectedTopicId.size() <= 64 && data.selectedTopicId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidString(data.targetAudience, 64)
+        && isValidString(data.simpleOpinion, 600)
+        && isValidString(data.persuasiveClaim, 800)
+        && isValidString(data.supportingReason, 800)
+        && isValidString(data.hookAlliteration, 500)
+        && isValidString(data.hookFigureOfSpeech, 500)
+        && isValidString(data.hookProverb, 500)
+        && isValidString(data.spotDifferenceAnswer, 800)
+        && data.sortBestScore is int && data.sortBestScore >= 0 && data.sortBestScore <= 10
+        && data.slidesCompleted is int && data.slidesCompleted >= 0 && data.slidesCompleted <= 6
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubmission(data) {
+      return data.keys().hasAll([
+          'submissionId', 'studentId', 'studentName', 'studentEmail',
+          'topicTitle', 'targetAudience', 'persuasiveClaim',
+          'hooksUsed', 'speechNotes', 'durationSeconds', 'audioFileName',
+          'sentToEmails', 'sentViaGmail', 'status', 'teacherNote',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'submissionId', 'studentId', 'studentName', 'studentEmail',
+          'topicTitle', 'targetAudience', 'persuasiveClaim',
+          'hooksUsed', 'speechNotes', 'durationSeconds', 'audioFileName',
+          'sentToEmails', 'sentViaGmail', 'status', 'teacherNote',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.submissionId)
+        && isValidId(data.studentId)
+        && isValidString(data.studentName, 100)
+        && isValidString(data.studentEmail, 160)
+        && isValidString(data.topicTitle, 140)
+        && isValidString(data.targetAudience, 64)
+        && isValidString(data.persuasiveClaim, 800)
+        && data.hooksUsed is list && data.hooksUsed.size() <= 3
+        && (data.hooksUsed.size() < 1 || (data.hooksUsed[0] is string && data.hooksUsed[0].size() <= 500))
+        && (data.hooksUsed.size() < 2 || (data.hooksUsed[1] is string && data.hooksUsed[1].size() <= 500))
+        && (data.hooksUsed.size() < 3 || (data.hooksUsed[2] is string && data.hooksUsed[2].size() <= 500))
+        && isValidString(data.speechNotes, 1500)
+        && data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 600
+        && isValidString(data.audioFileName, 120)
+        && data.sentToEmails is list && data.sentToEmails.size() >= 1 && data.sentToEmails.size() <= 2
+        && data.sentToEmails[0] is string && data.sentToEmails[0].size() <= 160
+        && (data.sentToEmails.size() < 2 || (data.sentToEmails[1] is string && data.sentToEmails[1].size() <= 160))
+        && data.sentViaGmail is bool
+        && (data.status == 'submitted' || data.status == 'reviewed')
+        && isValidString(data.teacherNote, 600)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /notebooks/{studentId} {
+      allow get: if isVerifiedUser() && isValidId(studentId)
+        && (studentId == request.auth.uid || isTeacher());
+
+      allow list: if isVerifiedUser()
+        && (isTeacher() || resource.data.studentId == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(studentId)
+        && studentId == request.auth.uid
+        && isValidNotebook(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(studentId)
+        && isValidNotebook(incoming())
+        && studentId == request.auth.uid
+        && incoming().studentId == existing().studentId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'studentName', 'studentEmail', 'selectedTopicId', 'targetAudience',
+          'simpleOpinion', 'persuasiveClaim', 'supportingReason',
+          'hookAlliteration', 'hookFigureOfSpeech', 'hookProverb',
+          'spotDifferenceAnswer', 'sortBestScore', 'slidesCompleted',
+          'updatedAt'
+        ]);
+
+      allow delete: if isTeacher() && isValidId(studentId);
+    }
+
+    match /speechSubmissions/{submissionId} {
+      allow get: if isVerifiedUser() && isValidId(submissionId)
+        && (existing().studentId == request.auth.uid || isTeacher());
+
+      allow list: if isVerifiedUser()
+        && (isTeacher() || resource.data.studentId == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(submissionId)
+        && isValidSubmission(incoming())
+        && incoming().submissionId == submissionId
+        && incoming().studentId == request.auth.uid
+        && incoming().status == 'submitted'
+        && incoming().teacherNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(submissionId)
+        && isValidSubmission(incoming())
+        && isTeacher()
+        && incoming().submissionId == existing().submissionId
+        && incoming().studentId == existing().studentId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'teacherNote', 'updatedAt'
+        ]);
+
+      allow delete: if isTeacher() && isValidId(submissionId);
+    }
+  }
+}

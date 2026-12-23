@@ -1,0 +1,6 @@
+{
+  "name": "Meadowbook — Opinion & Persuasion Workshop",
+  "description": "A Cottagecore interactive Grade 5 English workshop for distinguishing simple opinions from persuasive claims, crafting catchy opening hooks, practicing notebook activities, and recording opinion speeches emailed directly to the teacher.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

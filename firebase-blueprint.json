@@ -1,0 +1,230 @@
+{
+  "entities": {
+    "StudentNotebook": {
+      "title": "StudentNotebook",
+      "description": "A Grade 5 student's saved Cottagecore workshop notebook containing sorting progress, opinion-to-persuasion upgrades, spot-the-difference reflections, and crafted persuasive hooks.",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated Firebase UID of the student owner."
+        },
+        "studentName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Student display name."
+        },
+        "studentEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Student Google account email."
+        },
+        "selectedTopicId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Selected persuasion topic identifier."
+        },
+        "targetAudience": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Target audience for the persuasive claim."
+        },
+        "simpleOpinion": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Student's simple personal preference sentence."
+        },
+        "persuasiveClaim": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "Student's upgraded persuasive claim for their audience."
+        },
+        "supportingReason": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "Evidence or reason backing up the persuasive claim."
+        },
+        "hookAlliteration": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Opening hook crafted with alliteration."
+        },
+        "hookFigureOfSpeech": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Opening hook crafted with a figure of speech."
+        },
+        "hookProverb": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Opening hook crafted with a proverb."
+        },
+        "spotDifferenceAnswer": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "Student's written notebook reflection explaining Opinion Only vs. Persuasive Claim."
+        },
+        "sortBestScore": {
+          "type": "integer",
+          "description": "Best score achieved in the Opinion vs. Persuasive Claim sorting garden (0-10)."
+        },
+        "slidesCompleted": {
+          "type": "integer",
+          "description": "Number of interactive story slides viewed (0-6)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when notebook was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when notebook was last saved."
+        }
+      },
+      "required": [
+        "studentId",
+        "studentName",
+        "studentEmail",
+        "selectedTopicId",
+        "targetAudience",
+        "simpleOpinion",
+        "persuasiveClaim",
+        "supportingReason",
+        "hookAlliteration",
+        "hookFigureOfSpeech",
+        "hookProverb",
+        "spotDifferenceAnswer",
+        "sortBestScore",
+        "slidesCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SpeechSubmission": {
+      "title": "SpeechSubmission",
+      "description": "A record of a student's recorded opinion speech submission emailed to the teacher.",
+      "type": "object",
+      "properties": {
+        "submissionId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique submission document identifier."
+        },
+        "studentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated Firebase UID of the student."
+        },
+        "studentName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Student display name."
+        },
+        "studentEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Student Google account email."
+        },
+        "topicTitle": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Chosen speech topic title."
+        },
+        "targetAudience": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Target audience for the speech."
+        },
+        "persuasiveClaim": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "Main persuasive claim spoken."
+        },
+        "hooksUsed": {
+          "type": "array",
+          "description": "Up to 3 opening hooks included in the speech."
+        },
+        "speechNotes": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Student's speech script or talking points."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Recorded speech length in seconds (0-600)."
+        },
+        "audioFileName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Filename of the recorded audio attachment sent via Gmail."
+        },
+        "sentToEmails": {
+          "type": "array",
+          "description": "Teacher recipient emails (max 2)."
+        },
+        "sentViaGmail": {
+          "type": "boolean",
+          "description": "Whether the audio recording was dispatched via Gmail."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["submitted", "reviewed"],
+          "description": "Teacher review status."
+        },
+        "teacherNote": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Encouraging feedback note left by the teacher."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of submission."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "submissionId",
+        "studentId",
+        "studentName",
+        "studentEmail",
+        "topicTitle",
+        "targetAudience",
+        "persuasiveClaim",
+        "hooksUsed",
+        "speechNotes",
+        "durationSeconds",
+        "audioFileName",
+        "sentToEmails",
+        "sentViaGmail",
+        "status",
+        "teacherNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/notebooks/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentNotebook" },
+      "description": "Per-student Cottagecore notebook and progress document keyed by Firebase Auth UID."
+    },
+    "/speechSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/SpeechSubmission" },
+      "description": "Student opinion speech submissions emailed to teacher accounts and reviewable in Teacher Desk."
+    }
+  }
+}
